@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Café Clicker & Care</title>
+    <style>
+        :root {
+            --primary: #ff9a9e;
+            --secondary: #fecfef;
+            --dark: #4a4a4a;
+            --bg: #fff5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #d87093;
+            margin-bottom: 5px;
+        }
+
+        .game-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid var(--secondary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        /* Bars Section */
+        .bar-container {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .bar-label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .bar-outer {
+            background: #eee;
+            border-radius: 10px;
+            height: 15px;
+            overflow: hidden;
+        }
+
+        .bar-inner {
+            height: 100%;
+            width: 100%;
+            background: #ffcc5c;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        /* The Cat Area */
+        .cat-stage {
+            position: relative;
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .cat {
+            font-size: 100px;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            display: inline-block;
+        }
+
+        .cat:active {
+            transform: scale(0.9);
+        }
+
+        /* Floating Text Effect */
+        .floating-text {
+            position: absolute;
+            color: #d87093;
+            font-weight: bold;
+            font-size: 1.2rem;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-60px); }
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            color: #555;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Shop Section */
+        .shop {
+            border-top: 2px dashed var(--secondary);
+            padding-top: 20px;
+            text-align: left;
+        }
+
+        .shop-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid #eee;
+        }
+
+        .shop-item-info p {
+            margin: 0;
+        }
+
+        .shop-item-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .shop-item-cost {
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        .btn-buy {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            background: #a8e6cf;
+        }
+        .btn-buy:hover {
+            background: #8eddbb;
+            color: #4a4a4a;
+        }
+        .btn-buy:disabled {
+            background: #e0e0e0;
+            color: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🐾 Cat Café Care 🐾</h1>
+        <p>Click the cat to generate purrs. Keep your cat happy!</p>
+    </header>
+
+    <div class="game-container">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Purrs (Currency)</div>
+                <div class="stat-value" id="purr-count">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Purrs / sec</div>
+                <div class="stat-value" id="pps-count">0</div>
+            </div>
+        </div>
+
+        <!-- Needs Bars -->
+        <div class="bar-container">
+            <div class="bar-label">
+                <span>Hunger (Fullness)</span>
+                <span id="hunger-text">100%</span>
+            </div>
+            <div class="bar-outer">
+                <div class="bar-inner" id="hunger-bar" style="background-color: #ff8b94;"></div>
+            </div>
+        </div>
+
+        <div class="bar-container">
+            <div class="bar-label">
+                <span>Affection (Happiness)</span>
+                <span id="happiness-text">100%</span>
+            </div>
+            <div class="bar-outer">
+                <div class="bar-inner" id="happiness-bar" style="background-color: #a8e6cf;"></div>
+            </div>
+        </div>
+
+        <!-- The Cat Area -->
+        <div class="cat-stage" id="cat-stage">
+            <div class="cat" id="cat-btn" onclick="clickCat(event)">🐱</div>
+        </div>
+
+        <!-- Interaction Actions -->
+        <div class="actions">
+            <button class="btn" onclick="feedCat()">🍖 Feed Cat</button>
+            <button class="btn" onclick="playCat()">🧶 Play Toy</button>
+        </div>
+
+        <!-- Shop / Upgrades -->
+        <div class="shop">
+            <div class="shop-title">Café Upgrades</div>
+            
+            <div class="shop-item">
+                <div class="shop-item-info">
+                    <p class="shop-item-title">Catnip Dispenser</p>
+                    <p class="shop-item-cost">Cost: <span id="upgrade1-cost">15</span> Purrs (+1 P/s)</p>
+                </div>
+                <button class="btn btn-buy" id="upgrade1-btn" onclick="buyUpgrade(1)">Buy</button>
+            </div>
+
+            <div class="shop-item">
+                <div class="shop-item-info">
+                    <p class="shop-item-title">Comfy Scratching Post</p>
+                    <p class="shop-item-cost">Cost: <span id="upgrade2-cost">100</span> Purrs (+5 P/s)</p>
+                </div>
+                <button class="btn btn-buy" id="upgrade2-btn" onclick="buyUpgrade(2)">Buy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let state = {
+            purrs: 0,
+            purrsPerSecond: 0,
+            hunger: 100,
+            happiness: 100,
+            upgrades: {
+                dispenser: { count: 0, cost: 15, pps: 1 },
+                post: { count: 0, cost: 100, pps: 5 }
+            }
+        };
+
+        // DOM Elements
+        const purrCountEl = document.getElementById('purr-count');
+        const ppsCountEl = document.getElementById('pps-count');
+        const hungerBar = document.getElementById('hunger-bar');
+        const hungerText = document.getElementById('hunger-text');
+        const happinessBar = document.getElementById('happiness-bar');
+        const happinessText = document.getElementById('happiness-text');
+        const catBtn = document.getElementById('cat-btn');
+        const catStage = document.getElementById('cat-stage');
+        
+        const up1CostEl = document.getElementById('upgrade1-cost');
+        const up1Btn = document.getElementById('upgrade1-btn');
+        const up2CostEl = document.getElementById('upgrade2-cost');
+        const up2Btn = document.getElementById('upgrade2-btn');
+
+        // Click Cat Logic
+        function clickCat(event) {
+            // Cap how much you can make if the cat is neglected
+            let gain = 1;
+            if (state.hunger < 20 || state.happiness < 20) {
+                gain = 0.5; // Sad/hungry cats purr less!
+            }
+
+            state.purrs += gain;
+            
+            // Visual Mood Update
+            updateCatEmoji();
+            
+            // Pop-up text effect
+            createFloatingText(`+${gain}🐾`, event.clientX, event.clientY);
+            
+            updateUI();
+        }
+
+        function createFloatingText(text, x, y) {
+            const rect = catStage.getBoundingClientRect();
+            // Convert page click to relative stage coordinates
+            const relX = x - rect.left;
+            const relY = y - rect.top;
+
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.innerText = text;
+            el.style.left = `${relX}px`;
+            el.style.top = `${relY}px`;
+            
+            catStage.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        // Care Mechanics
+        function feedCat() {
+            state.hunger = Math.min(100, state.hunger + 20);
+            updateUI();
+        }
+
+        function playCat() {
+            state.happiness = Math.min(100, state.happiness + 20);
+            updateUI();
+        }
+
+        // Shop Upgrades
+        function buyUpgrade(id) {
+            if (id === 1 && state.purrs >= state.upgrades.dispenser.cost) {
+                state.purrs -= state.upgrades.dispenser.cost;
+                state.upgrades.dispenser.count++;
+                state.purrsPerSecond += state.upgrades.dispenser.pps;
+                state.upgrades.dispenser.cost = Math.floor(state.upgrades.dispenser.cost * 1.5);
+            } else if (id === 2 && state.purrs >= state.upgrades.post.cost) {
+                state.purrs -= state.upgrades.post.cost;
+                state.upgrades.post.count++;
+                state.purrsPerSecond += state.upgrades.post.pps;
+                state.upgrades.post.cost = Math.floor(state.upgrades.post.cost * 1.5);
+            }
+            updateUI();
+        }
+
+        // Dynamic Cat Moods
+        function updateCatEmoji() {
+            if (state.hunger < 20) {
+                catBtn.innerText = '😿'; // Starving
+            } else if (state.happiness < 30) {
+                catBtn.innerText = '😾'; // Bored/Angry
+            } else if (state.happiness > 80 && state.hunger > 80) {
+                catBtn.innerText = '😸'; // Super Happy
+            } else {
+                catBtn.innerText = '🐱'; // Normal
+            }
+        }
+
+        // UI Refresh
+        function updateUI() {
+            purrCountEl.innerText = Math.floor(state.purrs);
+            ppsCountEl.innerText = state.purrsPerSecond;
+
+            // Update Bars
+            hungerBar.style.width = `${state.hunger}%`;
+            hungerText.innerText = `${Math.floor(state.hunger)}%`;
+            
+            happinessBar.style.width = `${state.happiness}%`;
+            happinessText.innerText = `${Math.floor(state.happiness)}%`;
+
+            // Shop button disable logic
+            up1CostEl.innerText = state.upgrades.dispenser.cost;
+            up1Btn.disabled = state.purrs < state.upgrades.dispenser.cost;
+
+            up2CostEl.innerText = state.upgrades.post.cost;
+            up2Btn.disabled = state.purrs < state.upgrades.post.cost;
+            
+            updateCatEmoji();
+        }
+
+        // Game Loop (Ticks every 1 second)
+        setInterval(() => {
+            // passive income generation (scaled by cat's health)
+            let efficiency = 1;
+            if (state.hunger < 30 || state.happiness < 30) efficiency = 0.3; // Drops output if neglected
+
+            state.purrs += (state.purrsPerSecond * efficiency);
+
+            // Passive decay of stats over time
+            state.hunger = Math.max(0, state.hunger - 1.5);
+            state.happiness = Math.max(0, state.happiness - 2);
+
+            updateUI();
+        }, 1000);
+
+        // Initial UI Render
+        updateUI();
+    </script>
+</body>
+</html>
